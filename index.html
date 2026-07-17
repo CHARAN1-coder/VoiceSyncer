@@ -1,0 +1,72 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceSync Reliable</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .highlight { background-color: #fde047; padding: 2px 4px; border-radius: 4px; font-weight: bold; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-2xl mx-auto bg-white p-8 rounded-3xl shadow-xl">
+        <h1 class="text-3xl font-extrabold text-slate-800 mb-6 text-center">VoiceSync</h1>
+        
+        <textarea id="text-input" class="w-full h-40 p-4 border rounded-2xl mb-6 outline-none focus:ring-4 focus:ring-blue-100" placeholder="Paste your text here..."></textarea>
+        
+        <div class="mb-6">
+            <label class="block text-sm font-semibold text-slate-600 mb-1">Select Voice</label>
+            <select id="voice-select" class="w-full p-3 border rounded-xl bg-slate-50">
+                <option>Loading voices...</option>
+            </select>
+        </div>
+
+        <div class="flex gap-4">
+            <button id="speak-btn" class="flex-1 bg-blue-600 text-white font-bold py-4 rounded-xl">Read Aloud</button>
+        </div>
+
+        <div id="output" class="mt-8 p-6 bg-slate-50 rounded-2xl text-slate-700 min-h-[100px]">
+            Text will appear here...
+        </div>
+    </div>
+
+    <script>
+        const synth = window.speechSynthesis;
+        const voiceSelect = document.getElementById('voice-select');
+
+        // This function handles the "waiting" for voices
+        function loadVoices() {
+            const voices = synth.getVoices();
+            if (voices.length === 0) return; // Wait longer if nothing yet
+
+            voiceSelect.innerHTML = ''; // Clear "Loading..."
+            voices.forEach(voice => {
+                const option = document.createElement('option');
+                option.textContent = `${voice.name} (${voice.lang})`;
+                option.value = voice.name;
+                voiceSelect.appendChild(option);
+            });
+        }
+
+        // Trigger loading
+        loadVoices();
+        // Listen for the event in case they load late
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        document.getElementById('speak-btn').onclick = () => {
+            const text = document.getElementById('text-input').value;
+            const utterance = new SpeechSynthesisUtterance(text);
+            const selectedVoice = synth.getVoices().find(v => v.name === voiceSelect.value);
+            utterance.voice = selectedVoice;
+            synth.speak(utterance);
+        };
+    </script>
+</body>
+</html>
+
+```
